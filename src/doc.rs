@@ -2,7 +2,7 @@
 //!
 //! Only tags that generate code are understood. Every other tag is kept as text.
 
-use crate::name::{Path, parse_path};
+use crate::name::{Path, parse_class_path, parse_path};
 use crate::scan::{Block, Pos};
 use crate::text::{Line, Src};
 use crate::types::{Typed, parse_type};
@@ -531,7 +531,7 @@ fn to_tag(raw: Raw, source: &Source) -> Result<Tag, (Raw, String)> {
                 Some(after) => after.split_once(')').map_or("", |(_, r)| r.trim_start()),
                 None => first,
             };
-            match parse_path(name) {
+            match parse_class_path(name) {
                 Some((path, _)) => Ok(Tag::Class { path, raw }),
                 None => fail(raw.clone(), "Expected a name after `@class`.".into()),
             }

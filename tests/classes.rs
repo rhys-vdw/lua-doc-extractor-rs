@@ -61,6 +61,28 @@ fn several_base_classes_and_a_trailing_description() {
 }
 
 #[test]
+fn base_class_without_spaces() {
+    let lib = extract_with(
+        "---@class Bar\n---@field y integer",
+        r#"
+        /*** @class Foo:Bar */
+
+        /***
+         * @class A.B:Bar, { [string]: integer } Some details.
+         * @field x integer
+         */
+
+        /*** @class Map:{ [string]: integer } */
+        "#,
+    );
+    lib.ty("Foo").is("class");
+    lib.ty("A.B").is("class");
+    lib.ty("Map").is("class");
+    lib.field("A.B.x").has_type("integer");
+    insta::assert_snapshot!(lib.body());
+}
+
+#[test]
 fn complicated_field_types() {
     let lib = extract_with(
         "---@class Bar\n---@class Baz\n---@class Foo<T>",
