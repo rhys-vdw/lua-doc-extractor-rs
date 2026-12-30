@@ -1,0 +1,13 @@
+---
+source: tests/classes.rs
+expression: lib.body()
+---
+---@class Foo:Bar
+local Foo = {}
+
+---@class A.B:Bar, { [string]: integer } Some details.
+---@field x integer
+A.B = {}
+
+---@class Map:{ [string]: integer }
+local Map = {}

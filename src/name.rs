@@ -38,6 +38,16 @@ impl Path {
 
 /// Parses a path at the start of `s`, returning it and the rest of the text.
 pub fn parse_path(s: &str) -> Option<(Path, &str)> {
+    parse(s, true)
+}
+
+/// Parses the name of a class. A `:` after it starts the base classes, as in `Foo:Bar`, so it's
+/// left in the rest of the text.
+pub fn parse_class_path(s: &str) -> Option<(Path, &str)> {
+    parse(s, false)
+}
+
+fn parse(s: &str, allow_method: bool) -> Option<(Path, &str)> {
     let mut rest = s;
     let mut segments = Vec::new();
     let mut is_method = false;
@@ -56,7 +66,7 @@ pub fn parse_path(s: &str) -> Option<(Path, &str)> {
             let (name, after) = identifier(after)?;
             segments.push(Segment::Name(name.to_string()));
             rest = after;
-        } else if let Some(after) = rest.strip_prefix(':') {
+        } else if allow_method && let Some(after) = rest.strip_prefix(':') {
             is_method = true;
             let (name, after) = identifier(after)?;
             segments.push(Segment::Name(name.to_string()));
@@ -152,6 +162,14 @@ mod tests {
         assert!(path.is_method);
         assert_eq!(path.to_string(), "RmlUi.Element:AppendChild");
         assert_eq!(rest, " rest");
+    }
+
+    #[test]
+    fn class_stops_at_colon() {
+        let (path, rest) = parse_class_path("RmlUi.Element:Base rest").unwrap();
+        assert!(!path.is_method);
+        assert_eq!(path.to_string(), "RmlUi.Element");
+        assert_eq!(rest, ":Base rest");
     }
 
     #[test]
